@@ -83,7 +83,7 @@ signal a1, a2, a3, wd3 : std_logic_vector (4 downto 0);
 signal rd1, rd2      : std_logic_vector(31 downto 0);
 signal zero_s : std_logic;
 
-signal pc_t, PCnext, pc4, pctarget, jumpbase: std_logic_vector (31 downto 0);
+signal pc_t, PCnext, pc4, pctarget, jumpbase, target_sum: std_logic_vector (31 downto 0);
 signal immext, result , alures, srca, srcb : std_logic_vector(31 downto 0);
 constant ZERO32 : std_logic_vector(31 downto 0) := (others => '0');
 constant FOUR : std_logic_vector(31 downto 0) := X"00000004";
@@ -99,7 +99,10 @@ begin
     jumpbase_mux : mux2 generic map (n => 31)
                         port map (a => rd1, b => pc_t, sel => JumpSrc, y => jumpbase);
     
-    add_target: add port map (a => jumpbase, b => ImmExt, s => PCTarget);
+    add_target: add port map (a => jumpbase, b => ImmExt, s => target_sum);
+
+    -- бит 0 = 0
+    PCTarget <= target_sum(31 downto 1) & '0';
 
     ext : extend port map (s => ImmSrc, instr => instr_bits, y => ImmExt);
     

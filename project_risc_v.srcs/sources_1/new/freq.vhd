@@ -3,7 +3,7 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
 entity freq is
-    generic (K : unsigned(31 downto 0) := x"00000010");
+    generic (K : std_logic_vector := x"00000010");
     port (CLK : in  std_logic;
           RST : in  std_logic;
           EN  : in  std_logic;
@@ -11,11 +11,10 @@ entity freq is
 end;
 
 architecture beh of freq is
---constant k_t : natural := K/2;
---constant cnt : natural := natural(ceil(log2(real(k_t))))-1;
+    constant K_V  : std_logic_vector(K'length - 1 downto 0) := K;
+    constant HALF : unsigned(K'length - 2 downto 0) := unsigned(K_V(K_V'high downto 1));
 
-    constant k_t : unsigned(K'range) := shift_right(K, 1) - 1;
-    signal cnt_prev, cnt_nxt : unsigned(K'range) := (others => '0');
+    signal cnt_prev, cnt_nxt : unsigned(HALF'range) := (others => '0');
     signal q_prev, q_nxt: std_logic := '0';
 
 begin
@@ -39,7 +38,7 @@ begin
         q_nxt   <= q_prev;
 
         if EN = '1' then
-            if cnt_prev >= k_t then
+            if cnt_prev + 1 >= HALF then
                 cnt_nxt <= (others => '0');
                 q_nxt   <= not q_prev;
             else

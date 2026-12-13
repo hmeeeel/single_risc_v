@@ -18,17 +18,17 @@ architecture beh of tb_lfsr is
 
     signal clk, reset : std_logic := '0';
     signal sw_i, led_o : std_logic_vector(15 downto 0);
-
+    
 begin
 
     DUT : top
-        port map (
+      port map (
             clk   => clk,
             reset => reset,
             sw_i  => sw_i,
             led_o => led_o
         );
-
+        
     clk <= not clk after T / 2;
 
     process

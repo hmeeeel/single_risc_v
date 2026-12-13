@@ -23,7 +23,7 @@ begin
            "011" & "--" & '-' & '1' & '0' & "10" & '1' & '0' & '0' when "1101111",  -- J - jal - PC=JTA, rd = PC + 4
            "---" & "00" & '0' & '1' & '0' & "00" & '0' & '0' & '0' when "0110011",  -- R - add/sub/sll/slt/sltu/xor/srl/sra/or/and
            "100" & "00" & '0' & '0' & '0' & "--" & '0' & '0' & '1' when "1100011",  -- B - beq/bne/blt/bge/bltu/bgeu
-           (others => '-')  when others;
+           "---" & "--" & '-' & '0' & '0' & "--" & '0' & '-' & '0' when others; 
 
         ImmSrc <= res(12 downto 10);
         ALUSrcA <= res(9 downto 8);

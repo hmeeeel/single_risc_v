@@ -2,7 +2,8 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-entity top is 
+entity top is
+    generic (CLK_DIV : std_logic_vector := x"989680");
     port (clk, reset : in std_logic;
           sw_i : in std_logic_vector (15 downto 0);
           led_o : out std_logic_vector (15 downto 0));
@@ -29,6 +30,7 @@ end component;
 
 component d_mem is
     port (clk, memwrite : in  std_logic;
+         funct3  : in  std_logic_vector(2 downto 0);
          aluresult, writedata : in  std_logic_vector(31 downto 0);
 
          sw_i    : in  std_logic_vector(15 downto 0);
@@ -45,7 +47,7 @@ component lfsr_accel is
 end component;
 
 component freq is
-    generic (K : unsigned(31 downto 0) := x"00000010");
+    generic (K : std_logic_vector := x"00000010");
     port ( CLK : in  std_logic;
            RST : in  std_logic;
            EN  : in  std_logic;
@@ -79,13 +81,14 @@ begin
 
     dmem : d_mem port map (clk       => clk_slow,
                            memwrite  => memwrite_s,
+                           funct3    => instr_s(14 downto 12),
                            aluresult => aluresult_s,
                            writedata => writedata_s,
                            sw_i      => sw_i,
                            led_o     => led_o,
                            readdata  => readdata_dmem_s);
 
-    div : freq  generic map (K => x"00989680") -- 00989680 - 500000 - 0007A120--10 000 000 = 00989680    --00000002 sim
+    div : freq  generic map (K => CLK_DIV)
         port map (
             CLK => CLK,
             RST => reset,
